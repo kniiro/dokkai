@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="ノベルゲーム感覚で楽しく学べる国語読解アプリ。現代社会のテーマを冒険しよう！">
+  <!-- PWA / iOS ホーム画面対応 -->
+  <meta name="theme-color" content="#1a1040">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="読解クエスト">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>読解クエスト ─ 言葉の冒険</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=M+PLUS+Rounded+1c:wght@700;900&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ===== リセット & ベース ===== */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg-deep: #0d0a1f;
+      --bg-dark: #1a1040;
+      --bg-mid: #2a1a5e;
+      --gold: #ffd700;
+      --gold-soft: #ffecb3;
+      --purple: #a855f7;
+      --blue: #6366f1;
+      --cyan: #22d3ee;
+      --text-1: #f0e6ff;
+      --text-2: #b8a9d4;
+      --text-3: #7a6b96;
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, .15);
+      --ng: #f87171;
+      --ng-bg: rgba(248, 113, 113, .15);
+      --hl-yellow: #fde047;
+      --panel: rgba(30, 20, 70, .85);
+      --panel-b: rgba(255, 215, 0, .3);
+      --btn: linear-gradient(135deg, #6366f1, #a855f7);
+      --btn-h: linear-gradient(135deg, #818cf8, #c084fc);
+      --font: 'Noto Sans JP', sans-serif;
+      --font-t: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+      --r-s: 8px;
+      --r-m: 12px;
+      --r-l: 16px;
+      --r-xl: 24px;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      font-family: var(--font);
+      background: linear-gradient(170deg, var(--bg-deep) 0%, var(--bg-dark) 40%, var(--bg-mid) 100%);
+      color: var(--text-1);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+      /* iOS safe area */
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* ===== 星パーティクル背景 ===== */
+    .stars-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden
+    }
+
+    .star {
+      position: absolute;
+      background: radial-gradient(circle, rgba(255, 255, 255, .9) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% {
+        opacity: .2;
+        transform: scale(.8)
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1.2)
+      }
+    }
+
+    /* ===== 画面共通 ===== */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .screen.active {
+      display: flex
+    }
+
+    /* ===== タイトル画面 ===== */
+    #title-screen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px
+    }
+
+    .title-container {
+      animation: fadeInUp 1s ease
+    }
+
+    .title-emblem {
+      font-size: 64px;
+      margin-bottom: 8px;
+      animation: float 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(255, 215, 0, .5))
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-10px)
+      }
+    }
+
+    .title-logo {
+      font-family: var(--font-t);
+      font-size: 2.4rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), #fff, var(--gold));
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s ease-in-out infinite;
+      letter-spacing: 4px;
+    }
+
+    @keyframes shimmer {
+
+      0%,
+      100% {
+        background-position: 0% 50%
+      }
+
+      50% {
+        background-position: 100% 50%
+      }
+    }
+
+    .title-subtitle {
+      font-size: 1rem;
+      color: var(--text-2);
+      margin-top: 4px;
+      letter-spacing: 8px
+    }
+
+    /* ===== チャプター選択 ===== */
+    .chapter-select {
+      margin-top: 32px;
+      width: 100%;
+      max-width: 360px
+    }
+
+    .chapter-select-label {
+      font-size: .8rem;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 12px
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .chapter-card {
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid var(--panel-b);
+      border-radius: var(--r-l);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-1);
+      font-family: var(--font);
+      font-size: .95rem;
+      font-weight: 700;
+      transition: all .3s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chapter-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent, rgba(255, 255, 255, .05));
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .chapter-card:active {
+      transform: scale(.97)
+    }
+
+    .chapter-card:active::before {
+      opacity: 1
+    }
+
+    .chapter-card .ch-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--btn);
+      border-radius: 50%;
+      font-size: 1rem;
+    }
+
+    .chapter-card .ch-text {
+      flex: 1
+    }
+
+    /* ===== ゲーム画面 ===== */
+    #game-screen {
+      flex-direction: column
+    }
+
+    .game-header {
+      flex-shrink: 0;
+      padding: 12px 16px 8px;
+      padding-top: calc(12px + env(safe-area-inset-top));
+      background: linear-gradient(180deg, rgba(13, 10, 31, .95) 0%, rgba(13, 10, 31, .7) 100%);
+      border-bottom: 1px solid var(--panel-b);
+      z-index: 10;
+    }
+
+    .header-title {
+      font-family: var(--font-t);
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+      text-align: center
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, .1);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--cyan));
+      border-radius: 2px;
+      transition: width .5s ease
+    }
+
+    /* ===== 文章エリア ===== */
+    .novel-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch
+    }
+
+    .novel-container {
+      max-width: 480px;
+      margin: 0 auto
+    }
+
+    .novel-paragraph {
+      background: var(--panel);
+      border: 1px solid var(--panel-b);
+      border-radius: var(--r-m);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      font-size: .95rem;
+      line-height: 1.9;
+      color: var(--text-1);
+      backdrop-filter: blur(8px);
+      position: relative;
+    }
+
+    .novel-paragraph::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--gold), var(--purple));
+      border-radius: 3px 0 0 3px;
+    }
+
+    /* ===== ハイライト ===== */
+    .hl {
+      background: linear-gradient(180deg, transparent 50%, rgba(253, 224, 71, .35) 50%);
+      color: var(--hl-yellow);
+      font-weight: 700;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* ===== 操作エリア ===== */
+    .action-area {
+      flex-shrink: 0;
+      padding: 12px 16px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      background: linear-gradient(0deg, rgba(13, 10, 31, .98) 0%, rgba(13, 10, 31, .8) 100%);
+      border-top: 1px solid var(--panel-b);
+    }
+
+    .btn-next {
+      width: 100%;
+      max-width: 480px;
+      margin: 8px auto 0;
+      padding: 14px 24px;
+      background: var(--btn);
+      color: #fff;
+      border: none;
+      border-radius: var(--r-l);
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, .3);
+      transition: all .3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-next:active {
+      transform: scale(.97)
+    }
+
+    .btn-next.quiz-start {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      box-shadow: 0 4px 20px rgba(245, 158, 11, .4);
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 4px 20px rgba(245, 158, 11, .4)
+      }
+
+      50% {
+        box-shadow: 0 4px 30px rgba(245, 158, 11, .7)
+      }
+    }
+
+    .btn-arrow {
+      font-size: .8rem;
+      transition: transform .3s ease
+    }
+
+    .btn-next:active .btn-arrow {
+      transform: translateX(4px)
+    }
+
+    /* ===== クイズ ===== */
+    .quiz-container {
+      max-width: 480px;
+      margin: 0 auto 4px;
+      transition: opacity .5s ease, transform .5s ease
+    }
+
+    .quiz-header {
+      margin-bottom: 8px;
+      text-align: center
+    }
+
+    .quiz-badge {
+      display: inline-block;
+      padding: 2px 14px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .quiz-question {
+      background: var(--panel);
+      border: 1px solid var(--panel-b);
+      border-radius: var(--r-m);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: .88rem;
+      line-height: 1.6;
+      color: var(--text-1);
+    }
+
+    .quiz-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .quiz-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(30, 20, 70, .8);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: var(--r-m);
+      color: var(--text-1);
+      font-family: var(--font);
+      font-size: .85rem;
+      line-height: 1.4;
+      cursor: pointer;
+      text-align: left;
+      transition: all .3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-choice:active {
+      transform: scale(.98)
+    }
+
+    .choice-label {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--btn);
+      color: #fff;
+      border-radius: 50%;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-top: 0;
+    }
+
+    .choice-text {
+      flex: 1
+    }
+
+    .quiz-choice.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      box-shadow: 0 0 20px rgba(52, 211, 153, .3)
+    }
+
+    .quiz-choice.correct .choice-label {
+      background: var(--ok)
+    }
+
+    .quiz-choice.incorrect {
+      background: var(--ng-bg);
+      border-color: var(--ng)
+    }
+
+    .quiz-choice.incorrect .choice-label {
+      background: var(--ng)
+    }
+
+    .quiz-choice.disabled {
+      pointer-events: none;
+      opacity: .7
+    }
+
+    .quiz-choice.correct,
+    .quiz-choice.incorrect {
+      opacity: 1
+    }
+
+    .shake {
+      animation: shake .5s ease
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      20% {
+        transform: translateX(-8px)
+      }
+
+      40% {
+        transform: translateX(8px)
+      }
+
+      60% {
+        transform: translateX(-4px)
+      }
+
+      80% {
+        transform: translateX(4px)
+      }
+    }
+
+    /* ===== モーダル（先生キャラ吹き出し） ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, .7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s ease;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: linear-gradient(170deg, #1e1450 0%, #0d0a1f 100%);
+      border: 1px solid var(--panel-b);
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      padding: 24px 20px;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform .4s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .modal-overlay.show .modal-content {
+      transform: translateY(0)
+    }
+
+    /* 先生キャラ */
+    .sensei-area {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px
+    }
+
+    .sensei-avatar {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 0 16px rgba(168, 85, 247, .4);
+      border: 2px solid var(--gold);
+    }
+
+    .sensei-bubble {
+      flex: 1;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 4px var(--r-m) var(--r-m) var(--r-m);
+      padding: 14px 16px;
+      position: relative;
+    }
+
+    .sensei-bubble::before {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 16px;
+      border: 8px solid transparent;
+      border-right-color: rgba(255, 255, 255, .07);
+      border-left: none;
+    }
+
+    .sensei-name {
+      font-size: .75rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 4px
+    }
+
+    .sensei-result {
+      font-family: var(--font-t);
+      font-size: 1.15rem;
+      font-weight: 900
+    }
+
+    .sensei-result.is-correct {
+      color: var(--ok)
+    }
+
+    .sensei-result.is-incorrect {
+      color: var(--ng)
+    }
+
+    .modal-explanation {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: var(--r-m);
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--gold);
+      margin-bottom: 12px
+    }
+
+    .explanation-body {
+      font-size: .88rem;
+      line-height: 1.8;
+      color: var(--text-2)
+    }
+
+    .btn-modal {
+      width: 100%;
+      padding: 16px;
+      background: var(--btn);
+      color: #fff;
+      border: none;
+      border-radius: var(--r-l);
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .3s ease;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, .3);
+    }
+
+    .btn-modal:active {
+      transform: scale(.97)
+    }
+
+    /* ===== 結果画面 ===== */
+    #result-screen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px
+    }
+
+    .result-container {
+      animation: fadeInUp .8s ease
+    }
+
+    .result-emblem {
+      font-size: 72px;
+      margin-bottom: 16px;
+      animation: float 3s ease-in-out infinite
+    }
+
+    .result-title {
+      font-family: var(--font-t);
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 24px;
+    }
+
+    .result-score-box {
+      background: var(--panel);
+      border: 1px solid var(--panel-b);
+      border-radius: var(--r-l);
+      padding: 24px 48px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .score-label {
+      font-size: .85rem;
+      color: var(--text-2);
+      margin-bottom: 8px
+    }
+
+    .score-value {
+      font-family: var(--font-t);
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--gold)
+    }
+
+    .result-message {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--text-2);
+      margin-bottom: 32px;
+      white-space: pre-line
+    }
+
+    .btn-restart {
+      padding: 16px 48px;
+      background: var(--btn);
+      color: #fff;
+      border: none;
+      border-radius: var(--r-xl);
+      font-family: var(--font);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, .4);
+      transition: all .3s ease;
+    }
+
+    .btn-restart:active {
+      transform: scale(.96)
+    }
+
+    /* ===== アニメーション ===== */
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(30px)
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ===== スクロールバー ===== */
+    .novel-area::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .novel-area::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .novel-area::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, .3);
+      border-radius: 4px
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 星パーティクル背景 -->
+  <div id="stars-bg" class="stars-bg"></div>
+
+  <!-- ===== タイトル画面 ===== -->
+  <div id="title-screen" class="screen active">
+    <div class="title-container">
+      <div class="title-emblem">📖</div>
+      <h1 class="title-logo">読解クエスト</h1>
+      <p class="title-subtitle">─ 言葉の冒険 ─</p>
+      <div class="chapter-select">
+        <div class="chapter-select-label">📜 チャプターを選ぼう</div>
+        <div id="chapter-list" class="chapter-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ゲーム画面 ===== -->
+  <div id="game-screen" class="screen">
+    <div class="game-header">
+      <div class="header-title" id="chapter-title"></div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+    <div class="novel-area">
+      <div id="novel-container" class="novel-container"></div>
+    </div>
+    <div class="action-area">
+      <div id="quiz-container" class="quiz-container" style="display:none"></div>
+      <button id="btn-next" class="btn-next">
+        <span id="next-btn-text">次へ</span>
+        <span class="btn-arrow">▶</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 結果画面 ===== -->
+  <div id="result-screen" class="screen">
+    <div class="result-container">
+      <div class="result-emblem">🏅</div>
+      <h2 class="result-title">冒険完了！</h2>
+      <div class="result-score-box">
+        <div class="score-label">正解数</div>
+        <div class="score-value" id="result-score">0 / 0</div>
+      </div>
+      <p class="result-message" id="result-message"></p>
+      <button id="btn-restart" class="btn-restart">🔄 タイトルに戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== 解説モーダル ===== -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal-content" id="modal-inner"></div>
+  </div>
+
+  <!-- データファイル（問題データ分離） -->
+  <script src="./data.js"></script>
+
+  <script>
+    // ============================================================
+    //  読解クエスト ─ メインロジック
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // --- DOM要素 ---
+      const $ = id => document.getElementById(id);
+      const titleScreen = $('title-screen');
+      const gameScreen = $('game-screen');
+      const resultScreen = $('result-screen');
+      const chapterList = $('chapter-list');
+      const chapterTitle = $('chapter-title');
+      const progressBar = $('progress-bar');
+      const novelArea = document.querySelector('.novel-area');
+      const novelContainer = $('novel-container');
+      const quizContainer = $('quiz-container');
+      const btnNext = $('btn-next');
+      const nextBtnText = $('next-btn-text');
+      const modalOverlay = $('modal-overlay');
+      const modalInner = $('modal-inner');
+      const resultScore = $('result-score');
+      const resultMsg = $('result-message');
+      const btnRestart = $('btn-restart');
+
+      // --- 状態 ---
+      let currentChapter = null;
+      let paragraphIndex = 0;
+      let questionIndex = 0;
+      let correctCount = 0;
+      let isAnimating = false;
+      let answered = false;
+
+      // ===== 星背景 =====
+      (function createStars() {
+        const c = $('stars-bg'); if (!c) return;
+        for (let i = 0; i < 50; i++) {
+          const s = document.createElement('div'); s.className = 'star';
+          s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%';
+          s.style.animationDelay = Math.random() * 3 + 's';
+          s.style.animationDuration = (2 + Math.random() * 3) + 's';
+          const sz = Math.random() * 3 + 1; s.style.width = sz + 'px'; s.style.height = sz + 'px';
+          c.appendChild(s);
+        }
+      })();
+
+      // ===== 画面切り替え =====
+      function showScreen(screen) {
+        [titleScreen, gameScreen, resultScreen].forEach(s => s.classList.remove('active'));
+        screen.classList.add('active');
+      }
+
+      // ===== チャプター選択 =====
+      const icons = ['📕', '📗', '📘', '📙', '📓', '📔'];
+      quizData.forEach((ch, i) => {
+        const card = document.createElement('button');
+        card.className = 'chapter-card';
+        card.innerHTML = `<span class="ch-icon">${icons[i % icons.length]}</span><span class="ch-text">${ch.title}</span>`;
+        card.addEventListener('click', () => startChapter(ch));
+        chapterList.appendChild(card);
+      });
+
+      // ===== チャプター開始 =====
+      function startChapter(chapter) {
+        currentChapter = chapter;
+        paragraphIndex = 0;
+        questionIndex = 0;
+        correctCount = 0;
+        answered = false;
+
+        showScreen(gameScreen);
+        chapterTitle.textContent = chapter.title;
+        novelContainer.innerHTML = '';
+        quizContainer.innerHTML = '';
+        quizContainer.style.display = 'none';
+        btnNext.style.display = 'flex';
+        btnNext.classList.remove('quiz-start');
+        updateProgress();
+
+        setTimeout(() => { showNextParagraph(); updateNextBtn(); }, 400);
+      }
+
+      // ===== 段落表示 =====
+      function showNextParagraph() {
+        if (isAnimating || paragraphIndex >= currentChapter.paragraphs.length) return;
+        const p = document.createElement('div');
+        p.className = 'novel-paragraph';
+        p.innerHTML = currentChapter.paragraphs[paragraphIndex];
+        p.style.opacity = '0'; p.style.transform = 'translateY(20px)';
+        novelContainer.appendChild(p);
+        requestAnimationFrame(() => {
+          isAnimating = true;
+          p.style.transition = 'opacity .6s ease, transform .6s ease';
+          p.style.opacity = '1'; p.style.transform = 'translateY(0)';
+          setTimeout(() => { isAnimating = false; }, 600);
+        });
+        paragraphIndex++;
+        updateProgress();
+        setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'end' }), 150);
+      }
+
+      function updateProgress() {
+        const total = currentChapter.paragraphs.length;
+        progressBar.style.width = (paragraphIndex / total * 100) + '%';
+      }
+
+      function allParagraphsShown() {
+        return paragraphIndex >= currentChapter.paragraphs.length;
+      }
+
+      function updateNextBtn() {
+        if (allParagraphsShown()) {
+          nextBtnText.textContent = '📝 問題に挑戦する！';
+          btnNext.classList.add('quiz-start');
+        } else {
+          const rem = currentChapter.paragraphs.length - paragraphIndex;
+          nextBtnText.textContent = `次へ（のこり ${rem} 段落）`;
+          btnNext.classList.remove('quiz-start');
+        }
+      }
+
+      // ===== 次へボタン =====
+      btnNext.addEventListener('click', () => {
+        if (allParagraphsShown()) {
+          btnNext.style.display = 'none';
+          showQuestion();
+          setTimeout(() => quizContainer.scrollIntoView({ behavior: 'smooth' }), 300);
+        } else {
+          showNextParagraph();
+          updateNextBtn();
+        }
+      });
+
+      // ===== クイズ =====
+      function showQuestion() {
+        answered = false;
+        const q = currentChapter.questions[questionIndex];
+        if (!q) return;
+        const num = questionIndex + 1;
+        const total = currentChapter.questions.length;
+        const labels = ['ア', 'イ', 'ウ', 'エ', 'オ', 'カ'];
+        let html = `
+      <div class="quiz-header"><span class="quiz-badge">問${num} / ${total}</span></div>
+      <div class="quiz-question">${q.questionText}</div>
+      <div class="quiz-choices">
+    `;
+        q.choices.forEach((c, i) => {
+          html += `<button class="quiz-choice" data-idx="${i}">
+        <span class="choice-label">${labels[i]}</span>
+        <span class="choice-text">${c.text}</span>
+      </button>`;
+        });
+        html += '</div>';
+        quizContainer.innerHTML = html;
+        quizContainer.style.display = 'block';
+        quizContainer.style.opacity = '0'; quizContainer.style.transform = 'translateY(30px)';
+        requestAnimationFrame(() => {
+          quizContainer.style.transition = 'opacity .5s ease, transform .5s ease';
+          quizContainer.style.opacity = '1'; quizContainer.style.transform = 'translateY(0)';
+        });
+        quizContainer.querySelectorAll('.quiz-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (answered) return;
+            checkAnswer(parseInt(btn.dataset.idx));
+          });
+        });
+      }
+
+      function checkAnswer(idx) {
+        answered = true;
+        const q = currentChapter.questions[questionIndex];
+        const isCorrect = q.choices[idx].isCorrect;
+        const correctIdx = q.choices.findIndex(c => c.isCorrect);
+        if (isCorrect) correctCount++;
+
+        quizContainer.querySelectorAll('.quiz-choice').forEach((btn, i) => {
+          btn.classList.add('disabled');
+          if (i === correctIdx) btn.classList.add('correct');
+          if (i === idx && !isCorrect) { btn.classList.add('incorrect'); btn.classList.add('shake'); }
+        });
+
+        setTimeout(() => showExplanation(q.explanation, isCorrect), 1000);
+      }
+
+      // ===== 解説モーダル（先生キャラ） =====
+      function showExplanation(explanation, isCorrect) {
+        const isLast = questionIndex >= currentChapter.questions.length - 1;
+        modalInner.innerHTML = `
+      <div class="sensei-area">
+        <div class="sensei-avatar">🧙‍♂️</div>
+        <div class="sensei-bubble">
+          <div class="sensei-name">ナビ先生</div>
+          <div class="sensei-result ${isCorrect ? 'is-correct' : 'is-incorrect'}">
+            ${isCorrect ? '🎉 すばらしい！正解だ！' : '💡 おしい！不正解…'}
+          </div>
+        </div>
+      </div>
+      <div class="modal-explanation">
+        <div class="explanation-title">📖 かいせつ</div>
+        <div class="explanation-body">${explanation.replace(/\n/g, '<br>')}</div>
+      </div>
+      <button class="btn-modal" id="btn-modal-next">
+        ${isLast ? '✨ 結果を見る' : '➡️ 次の問題へ'}
+      </button>
+    `;
+        modalOverlay.classList.add('show');
+        $('btn-modal-next').addEventListener('click', () => {
+          modalOverlay.classList.remove('show');
+          questionIndex++;
+          if (questionIndex < currentChapter.questions.length) {
+            setTimeout(() => showQuestion(), 300);
+          } else {
+            setTimeout(() => showResult(), 400);
+          }
+        });
+      }
+
+      // ===== 結果 =====
+      function showResult() {
+        showScreen(resultScreen);
+        const total = currentChapter.questions.length;
+        resultScore.textContent = `${correctCount} / ${total}`;
+        const r = correctCount / total;
+        let msg = '';
+        if (r === 1) msg = '🏆 パーフェクト！\nきみは読解マスターだ！';
+        else if (r >= 0.5) msg = '👍 よくがんばった！\nもう一度読むともっと理解が深まるよ！';
+        else msg = '📚 もう一度じっくり読んでみよう！\nきっとわかるようになるよ！';
+        resultMsg.textContent = msg;
+      }
+
+      // ===== タイトルに戻る =====
+      btnRestart.addEventListener('click', () => showScreen(titleScreen));
+
+      // ===== Service Worker 登録 =====
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(r => console.log('SW registered:', r.scope))
+          .catch(e => console.log('SW registration failed:', e));
+      }
+    });
+  </script>
+</body>
+
+</html>
